@@ -1,0 +1,5 @@
+timestamp_s,participant_id,trial_id,display_condition,response_type,keypress,assigned_fault_id,latency_s,within_deadline,is_false_alarm,is_late_response,process_state,cue_state,cleared_cue_visible,question_id,raw_answer,correct_answer,is_correct
+4.8840,P001,T01,B,KEY_SPACE,SPACE,FAULT_01,0.8730,True,False,False,ABNORMAL,ACTIVE,False,,,,
+9.1310,P001,T01,B,KEY_SPACE,SPACE,FAULT_02,1.6190,True,False,False,NORMAL,CLEARED,True,,,,
+10.5040,P001,T01,B,QUESTION,,,,,,,NORMAL,CLEARED,True,Q1_PROCESS_STATE,NORMAL,NORMAL,True
+10.5040,P001,T01,B,QUESTION,,,,,,,NORMAL,CLEARED,True,Q2_FAULT_COUNT,2,2,True

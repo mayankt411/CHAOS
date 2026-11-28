@@ -1,0 +1,2 @@
+participant_id,trial_id,display_condition,scenario_id,event_type,event_id,scheduled_time_s,actual_timestamp_s,process_state,cue_state,retention_timer_s,metadata
+P001,T01,A,2,TRIAL_START,,0.0000,0.0167,NORMAL,NONE,0.0000,

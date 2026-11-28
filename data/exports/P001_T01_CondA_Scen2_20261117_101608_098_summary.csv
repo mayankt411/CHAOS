@@ -1,0 +1,17 @@
+Metric,Value
+participant_id,P001
+trial_id,T01
+display_condition,A
+scenario_id,2
+trial_duration_s,14.60
+genuine_fault_episodes,1
+total_space_responses,1
+responses_within_deadline,0
+delayed_responses,0
+false_reports,1
+mean_detection_latency_s,N/A
+mean_tracking_error_px,1212.39
+tracking_error_during_faults_px,1352.89
+tracking_error_during_normal_px,1196.78
+q1_state_correct,True
+q2_count_correct,True

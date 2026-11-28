@@ -1,0 +1,6 @@
+participant_id,trial_id,display_condition,scenario_id,event_type,event_id,scheduled_time_s,actual_timestamp_s,process_state,cue_state,retention_timer_s,metadata
+P001,T01,A,2,TRIAL_START,,0.0000,0.0167,NORMAL,NONE,0.0000,
+P001,T01,A,2,FAULT_ONSET,FAULT_01,4.0000,4.0000,ABNORMAL,ACTIVE,0.0000,
+P001,T01,A,2,FAULT_RECOVERY,FAULT_01,5.5000,5.6000,NORMAL,NONE,0.0000,
+P001,T01,A,2,PAUSE_STARTED,,7.5000,7.6000,NORMAL,NONE,0.0000,"{'expected_state': 'NORMAL', 'expected_fault_count': 1}"
+P001,T01,A,2,TRIAL_COMPLETED,,14.5000,14.6000,NORMAL,NONE,0.0000,

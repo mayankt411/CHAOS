@@ -1,0 +1,20 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Pygame & OS generated
+*.log
+
+# Environment
+.env
+venv/
+env/
+.venv/
+
+# VS Code / IDE
+.vscode/
+.idea/
+
+# Large test output data (retain structure but ignore bulk logs if desired)
+# data/logs/*.csv

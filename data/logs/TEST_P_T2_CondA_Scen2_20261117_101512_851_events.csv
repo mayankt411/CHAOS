@@ -1,0 +1,5 @@
+participant_id,trial_id,display_condition,scenario_id,event_type,event_id,scheduled_time_s,actual_timestamp_s,process_state,cue_state,retention_timer_s,metadata
+TEST_P,T2,A,2,TRIAL_START,,0.0000,0.0500,NORMAL,NONE,0.0000,
+TEST_P,T2,A,2,FAULT_ONSET,FAULT_01,4.0000,4.0500,ABNORMAL,ACTIVE,0.0000,
+TEST_P,T2,A,2,FAULT_RECOVERY,FAULT_01,5.5000,5.5500,NORMAL,NONE,0.0000,
+TEST_P,T2,A,2,TRIAL_COMPLETED,,14.5000,14.5000,NORMAL,NONE,0.0000,

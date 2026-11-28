@@ -1,0 +1,5 @@
+participant_id,trial_id,display_condition,scenario_id,event_type,event_id,scheduled_time_s,actual_timestamp_s,process_state,cue_state,retention_timer_s,metadata
+P001,T01,B,4,TRIAL_START,,0.0000,0.1000,NORMAL,NONE,0.0000,
+P001,T01,B,4,FAULT_ONSET,FAULT_01,4.0000,4.0000,ABNORMAL,ACTIVE,0.0000,
+P001,T01,B,4,FAULT_RECOVERY,FAULT_01,5.5000,5.6000,NORMAL,CLEARED,3.0000,
+P001,T01,B,4,FAULT_ONSET,FAULT_02,7.5000,7.6000,ABNORMAL,ACTIVE,0.0000,
