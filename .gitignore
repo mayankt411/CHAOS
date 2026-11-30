@@ -17,4 +17,6 @@ env/
 .idea/
 
 # Large test output data (retain structure but ignore bulk logs if desired)
-# data/logs/*.csv
+data/logs/*.csv
+*.docx
+
