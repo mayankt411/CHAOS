@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHAOS | Fault Awareness Research Workstation</title>
+    <!-- Chart.js & KaTeX for live scientific visualization & LaTeX formulas -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <style>
+        :root {
+            --bg-main: #0B0F15;
+            --bg-card: #151D26;
+            --bg-darker: #0E141B;
+            --border: #24303E;
+            --border-light: #334458;
+            --text-main: #E2E8EE;
+            --text-muted: #94A3B8;
+            --accent-blue: #38BDF8;
+            --accent-green: #34D399;
+            --accent-amber: #FBBF24;
+            --accent-red: #F87171;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-family);
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.5;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background-color: var(--bg-darker);
+            border-right: 1px solid var(--border);
+            padding: 24px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            flex-shrink: 0;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-badge {
+            background: linear-gradient(135deg, #0284C7, #0369A1);
+            color: white;
+            font-weight: 800;
+            font-size: 1.2rem;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+        }
+
+        .logo-text h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .logo-text p {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover {
+            color: var(--text-main);
+            background-color: var(--bg-card);
+        }
+
+        .nav-item.active {
+            color: var(--accent-blue);
+            background-color: rgba(56, 189, 248, 0.08);
+            border-color: rgba(56, 189, 248, 0.2);
+            font-weight: 600;
+        }
+
+        .meta-box {
+            margin-top: auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .meta-box b {
+            color: var(--text-main);
+        }
+
+        /* Main Container */
+        .main-content {
+            flex: 1;
+            padding: 28px 36px;
+            overflow-y: auto;
+            max-width: 1400px;
+        }
+
+        .header-section {
+            margin-bottom: 24px;
+        }
+
+        .header-section h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 4px;
+        }
+
+        .header-section p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Controls Grid */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px 20px;
+        }
+
+        .control-group label {
+            display: block;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        select, input[type="range"] {
+            width: 100%;
+            background: var(--bg-darker);
+            border: 1px solid var(--border-light);
+            color: var(--text-main);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        select:focus {
+            border-color: var(--accent-blue);
+        }
+
+        /* Simulator Workstation Dual-Panel */
+        .simulator-panels {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .panel-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .panel-title span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* Gauge Area */
+        .gauge-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 0;
+            position: relative;
+        }
+
+        .gauge-svg {
+            width: 240px;
+            height: 130px;
+        }
+
+        .gauge-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.02em;
+            margin-top: -30px;
+        }
+
+        .gauge-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        /* Annunciator Boxes */
+        .annunciator-box {
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 0.03em;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .annunciator-normal {
+            background: rgba(16, 185, 129, 0.12);
+            color: #34D399;
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .annunciator-active {
+            background: rgba(239, 68, 68, 0.2);
+            color: #F87171;
+            border-color: rgba(239, 68, 68, 0.5);
+            animation: pulse-border 1.5s infinite;
+        }
+
+        .annunciator-cleared {
+            background: rgba(245, 158, 11, 0.18);
+            color: #FBBF24;
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+
+        @keyframes pulse-border {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        /* Pursuit Canvas Arena */
+        .arena-container {
+            position: relative;
+            width: 100%;
+            height: 280px;
+            background: var(--bg-darker);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #pursuitCanvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .arena-hud {
+            position: absolute;
+            top: 10px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        /* Playback Scrubber Bar */
+        .playback-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .playback-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .btn-play {
+            background: var(--accent-blue);
+            color: #0B0F15;
+            font-weight: 700;
+            padding: 8px 18px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: opacity 0.2s;
+        }
+
+        .btn-play:hover {
+            opacity: 0.9;
+        }
+
+        .time-badge {
+            font-size: 1rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--accent-blue);
+        }
+
+        /* Freeze Probe Alert Modal Box */
+        .probe-box {
+            display: none;
+            background: rgba(30, 41, 59, 0.95);
+            border: 2px solid var(--accent-amber);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .probe-box h3 {
+            color: var(--accent-amber);
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .probe-q {
+            background: var(--bg-darker);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 0.88rem;
+        }
+
+        /* Table & Metrics Cards */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px 16px;
+        }
+
+        .stat-card .label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .stat-card .val {
+            font-size: 1.35rem;
+            font-weight: 700;
+        }
+
+        /* Section Tabs Switching */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            margin: 16px 0;
+            font-size: 0.88rem;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--bg-darker);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+        }
+
+        .badge-tag {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: white;
+            font-weight: 600;
+            padding: 12px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Left Navigation Sidebar -->
+    <div class="sidebar">
+        <div class="logo-area">
+            <div class="logo-badge">CH</div>
+            <div class="logo-text">
+                <h1>CHAOS</h1>
+                <p>Ambient Optical System</p>
+            </div>
+        </div>
+
+        <div class="nav-menu">
+            <div class="nav-item active" onclick="switchTab('sim')">
+                <span>🔬</span> Live Simulator
+            </div>
+            <div class="nav-item" onclick="switchTab('timeline')">
+                <span>📊</span> Scenario Timelines
+            </div>
+            <div class="nav-item" onclick="switchTab('stats')">
+                <span>📈</span> Statistical Models (H1–H4)
+            </div>
+            <div class="nav-item" onclick="switchTab('docs')">
+                <span>📑</span> ECTE498 Proposal & Plan
+            </div>
+        </div>
+
+        <div class="meta-box">
+            <b>Research Project ECTE498</b><br>
+            Student: <b>Mayank Tadepalli</b><br>
+            Student ID: <b>8212235</b><br>
+            Supervisor: <b>Dr. Obada Al-Khatib</b><br>
+            Univ of Wollongong
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+
+        <!-- ========================================== -->
+        <!-- TAB 1: LIVE INTERACTIVE SIMULATOR          -->
+        <!-- ========================================== -->
+        <div id="tab-sim" class="tab-content active">
+            <div class="header-section">
+                <h2>🔬 Live Experimental Research Workstation</h2>
+                <p>Simulating supervisory visual monitoring under concurrent visuomotor pursuit tracking across display conditions A, B, and C.</p>
+            </div>
+
+            <!-- Global Parameter Controls -->
+            <div class="controls-grid">
+                <div class="control-group">
+                    <label>Display Condition</label>
+                    <select id="selCondition" onchange="updateSimulation()">
+                        <option value="A">Condition A (Immediate Removal)</option>
+                        <option value="B" selected>Condition B (Retained Alarm Indicator)</option>
+                        <option value="C">Condition C (Separated Status + History)</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label>Scenario Profile</label>
+                    <select id="selScenario" onchange="updateSimulation()">
+                        <option value="1">Scenario 1: Baseline Normal (18s)</option>
+                        <option value="2">Scenario 2: Single Brief Fault (1.5s)</option>
+                        <option value="3">Scenario 3: Continuing Fault (10s)</option>
+                        <option value="4" selected>Scenario 4: Two Faults Recurrence</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label>Retention Duration (B & C)</label>
+                    <select id="selRetention" onchange="updateSimulation()">
+                        <option value="0.0">0.0 s (Immediate extinction)</option>
+                        <option value="1.5">1.5 s Lingering window</option>
+                        <option value="3.0" selected>3.0 s Lingering window</option>
+                        <option value="6.0">6.0 s Extended lingering</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label>Recurrence Interval (Scenario 4)</label>
+                    <select id="selRecurrence" onchange="updateSimulation()">
+                        <option value="2.0" selected>2.0 s (Overlap conflict)</option>
+                        <option value="5.0">5.0 s (Intermediate gap)</option>
+                        <option value="9.0">9.0 s (Post-fade recurrence)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Playback Scrubber Bar -->
+            <div class="playback-bar">
+                <div class="playback-controls">
+                    <button id="btnPlay" class="btn-play" onclick="togglePlayback()">▶ Play Simulation</button>
+                    <div class="time-badge">Timestamp: <span id="lblTime">07.50</span> s / 18.00 s</div>
+                </div>
+                <input type="range" id="timeScrubber" min="0" max="18" step="0.05" value="7.5" oninput="onScrub(this.value)">
+            </div>
+
+            <!-- Freeze Probe Modal Notification Box -->
+            <div id="probeBox" class="probe-box">
+                <h3>⏸️ SITUATION AWARENESS FREEZE PROBE TRIGGERED</h3>
+                <p>Monotonic time paused. In formal trials, supervisory gauges are masked to assess immediate working memory:</p>
+                <div class="probe-q">
+                    <b>Probe Q1 (Recovery State Recall):</b> Was vessel pressure NORMAL or ABNORMAL immediately before the pause?<br>
+                    <span style="color: var(--accent-green);">Ground Truth State: <b id="truthQ1">NORMAL (CLEARED)</b></span>
+                </div>
+                <div class="probe-q">
+                    <b>Probe Q2 (Episode Enumeration):</b> How many separate abnormal fault episodes have occurred so far? [0, 1, 2]<br>
+                    <span style="color: var(--accent-blue);">Ground Truth Count: <b id="truthQ2">2 FAULTS</b></span>
+                </div>
+            </div>
+
+            <!-- Dual Workstation Panels -->
+            <div class="simulator-panels">
+                <!-- Left Panel: Process Monitoring -->
+                <div class="panel-card">
+                    <div class="panel-title">
+                        Primary Task: Process Vessel
+                        <span>Setpoint: 6.00 bar | Max: 10.0 bar</span>
+                    </div>
+
+                    <div class="gauge-container">
+                        <svg class="gauge-svg" viewBox="0 0 200 120">
+                            <!-- Background Arc -->
+                            <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#24303E" stroke-width="14" stroke-linecap="round"/>
+                            <!-- Safe Zone (Green Arc) -->
+                            <path d="M 52 43 A 80 80 0 0 1 148 43" fill="none" stroke="#064E3B" stroke-width="14"/>
+                            <!-- Alarm Zone (Red Arc) -->
+                            <path d="M 148 43 A 80 80 0 0 1 180 100" fill="none" stroke="#7F1D1D" stroke-width="14" stroke-linecap="round"/>
+                            <!-- Animated Gauge Needle Indicator -->
+                            <line id="gaugeNeedle" x1="100" y1="100" x2="100" y2="28" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/>
+                            <circle cx="100" cy="100" r="7" fill="#38BDF8"/>
+                        </svg>
+                        <div class="gauge-value" id="lblPressure">05.00 <span style="font-size: 1.1rem; color: var(--text-muted);">bar</span></div>
+                        <div class="gauge-label">Vessel Hydraulic Pressure</div>
+                    </div>
+
+                    <!-- Visual Annunciator Display -->
+                    <div id="annunciatorBox" class="annunciator-box annunciator-normal">
+                        NORMAL OPERATION
+                    </div>
+                </div>
+
+                <!-- Right Panel: Manual Pursuit Tracking Arena -->
+                <div class="panel-card">
+                    <div class="panel-title">
+                        Secondary Task: Continuous Pursuit
+                        <span id="lblTrackingError">RMSE: 14.2 px</span>
+                    </div>
+
+                    <div class="arena-container">
+                        <div class="arena-hud">
+                            <span>Grid: 50 px Cartesian</span>
+                            <span>Sampling: 30 Hz Telemetry</span>
+                        </div>
+                        <canvas id="pursuitCanvas" width="560" height="280"></canvas>
+                    </div>
+
+                    <div class="metrics-grid" style="margin-bottom: 0;">
+                        <div class="stat-card">
+                            <div class="label">Target Orbit</div>
+                            <div class="val" style="color: var(--accent-blue);">0.5 / 0.7 Hz</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="label">Motor Distraction</div>
+                            <div class="val" id="lblDistraction" style="color: var(--accent-green);">Baseline</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="label">Spacebar Hit</div>
+                            <div class="val" id="lblDeadline" style="color: var(--accent-amber);">5.0 s Max</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="label">Sampling Clock</div>
+                            <div class="val">0.0001 s</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: SCENARIO TIMELINES & PARAMETERS     -->
+        <!-- ========================================== -->
+        <div id="tab-timeline" class="tab-content">
+            <div class="header-section">
+                <h2>📊 Deterministic Event Timelines & Parameter Matrix</h2>
+                <p>Temporal alignment of physical process dynamics, alarm thresholds, and multi-track visual cue lifecycles.</p>
+            </div>
+
+            <div class="panel-card" style="margin-bottom: 24px;">
+                <div class="panel-title">Scenario 4 Recurrence Dynamics Timeline (FAULT_01 & FAULT_02)</div>
+                <div style="height: 320px; width: 100%;">
+                    <canvas id="timelineChart"></canvas>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-title">Latin-Square Trial Allocation Schedule (N = 24 Participants)</div>
+                <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 12px;">
+                    Counterbalancing condition order and recurrence intervals across matched between-subjects retention duration groups ($n = 8$ per group):
+                </p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Participant Cohort</th>
+                            <th>Between-Subjects Retention</th>
+                            <th>Block 1 (Trials 1–4)</th>
+                            <th>Block 2 (Trials 5–8)</th>
+                            <th>Block 3 (Trials 9–12)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><b>Group 1 (n = 8)</b><br>Subjects 1–8</td>
+                            <td>1.5 s Retention (Cond B & C)</td>
+                            <td>Cond A (0.0s) | Rec: 2.0s<br><span class="badge-tag" style="background:#1E293B;">Scenarios 1–4 randomized</span></td>
+                            <td>Cond B (1.5s) | Rec: 5.0s<br><span class="badge-tag" style="background:#1E293B;">Scenarios 1–4 randomized</span></td>
+                            <td>Cond C (1.5s) | Rec: 9.0s<br><span class="badge-tag" style="background:#1E293B;">Scenarios 1–4 randomized</span></td>
+                        </tr>
+                        <tr>
+                            <td><b>Group 2 (n = 8)</b><br>Subjects 9–16</td>
+                            <td>3.0 s Retention (Cond B & C)</td>
+                            <td>Cond B (3.0s) | Rec: 2.0s<br><span class="badge-tag" style="background:#1E293B;">Scenarios 1–4 randomized</span></td>
+                            <td>Cond C (3.0s) | Rec: 5.0s<br><span class="badge-tag" style="background:#1E293B;">Scenarios 1–4 randomized</span></td>
+                            <td>Cond A (0.0s) | Rec: 9.0s<br><span class="badge-tag" style="background:#1E293B;">Scenarios 1–4 randomized</span></td>
+                        </tr>
+                        <tr>
+                            <td><b>Group 3 (n = 8)</b><br>Subjects 17–24</td>
+                            <td>6.0 s Retention (Cond B & C)</td>
+                            <td>Cond C (6.0s) | Rec: 2.0s<br><span class="badge-tag" style="background:#1E293B;">Scenarios 1–4 randomized</span></td>
+                            <td>Cond A (0.0s) | Rec: 5.0s<br><span class="badge-tag" style="background:#1E293B;">Scenarios 1–4 randomized</span></td>
+                            <td>Cond B (6.0s) | Rec: 9.0s<br><span class="badge-tag" style="background:#1E293B;">Scenarios 1–4 randomized</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: STATISTICAL MODELS & HYPOTHESES     -->
+        <!-- ========================================== -->
+        <div id="tab-stats" class="tab-content">
+            <div class="header-section">
+                <h2>📈 Planned Statistical Models & Pre-Registered Hypotheses</h2>
+                <p>Rigorous mathematical alignment of experimental research questions, dependent data structures, and statistical tests.</p>
+            </div>
+
+            <div class="simulator-panels">
+                <div class="panel-card">
+                    <div class="panel-title" style="color: var(--accent-blue);">Hypothesis 1: Anomaly Detection Probability & Latency</div>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);">
+                        Post-recovery visual cue retention (Conditions B & C) significantly increases detection rates for brief 1.5s excursions compared to immediate removal (A).
+                    </p>
+                    <div style="background: var(--bg-darker); padding: 12px; border-radius: 6px; font-size: 0.85rem;">
+                        <b>Right-Censored Misses Formulation:</b><br>
+                        Missed anomalies treated as right-censored at response deadline ($\tau \ge 5.0$ s). Evaluated using <b>Kaplan-Meier survival curves</b> and <b>Cox Proportional Hazards regression</b>:
+                        <div id="katex-h1" style="margin-top: 8px;"></div>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-title" style="color: var(--accent-amber);">Hypothesis 2: Recovery State Interpretation (False-Active Errors)</div>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);">
+                        Condition B (retaining a single cleared indicator) induces significantly higher false-active error rates during post-recovery retention than Condition C (spatially separated status and history).
+                    </p>
+                    <div style="background: var(--bg-darker); padding: 12px; border-radius: 6px; font-size: 0.85rem;">
+                        <b>Paired Repeated-Measures Categorical Test:</b><br>
+                        Analyzed via <b>Cochran's Q test</b> across matched conditions with post-hoc <b>McNemar tests</b> applying continuity correction:
+                        <div id="katex-h2" style="margin-top: 8px;"></div>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-title" style="color: var(--accent-green);">Hypothesis 3: Recurrence Awareness & Episode Counting</div>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);">
+                        When Fault 2 strikes during Fault 1's lingering window, Condition C yields significantly higher accuracy in identifying two distinct fault episodes than Condition B.
+                    </p>
+                    <div style="background: var(--bg-darker); padding: 12px; border-radius: 6px; font-size: 0.85rem;">
+                        <b>Discrete Event Count Test:</b><br>
+                        Evaluated via <b>Friedman's repeated-measures test</b> and post-hoc <b>Wilcoxon Signed-Rank tests</b> for ordinal undercounting (1 vs. 2 faults).
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-title" style="color: var(--accent-red);">Hypothesis 4: Concurrent Visuomotor Tracking Interference</div>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);">
+                        Retaining cleared cues prolongs motor tracking RMSE degradation into Window 3 ($t = 5.5$ to $8.5$ s), scaling with retention duration.
+                    </p>
+                    <div style="background: var(--bg-darker); padding: 12px; border-radius: 6px; font-size: 0.85rem;">
+                        <b>Linear Mixed Model (LMM):</b><br>
+                        <div id="katex-h4" style="margin-top: 4px;"></div>
+                        Baseline-normalized tracking error: $\Delta\text{RMSE} = \text{RMSE}_{\text{Window}} - \text{RMSE}_{\text{Baseline}}$.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: ECTE498 PROPOSAL & DOWNLOADS        -->
+        <!-- ========================================== -->
+        <div id="tab-docs" class="tab-content">
+            <div class="header-section">
+                <h2>📑 ECTE498 Research Project Proposal & Plan</h2>
+                <p>University of Wollongong School of Electrical, Computer and Telecommunications Engineering thesis proposal submission.</p>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="stat-card">
+                    <div class="label">Course Unit</div>
+                    <div class="val">ECTE498</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Word Count (Main Body)</div>
+                    <div class="val" style="color: var(--accent-green);">3,837 / 4,000</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Scholarly References</div>
+                    <div class="val">29 Sources</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Estimated Grade Standard</div>
+                    <div class="val" style="color: var(--accent-blue);">90–95 / 100</div>
+                </div>
+            </div>
+
+            <div class="panel-card" style="margin-bottom: 24px;">
+                <div class="panel-title">Download Formatted Thesis Submission (.docx)</div>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">
+                    The research proposal manuscript is fully styled in exact accordance with UOW Week 6 submission guidelines, featuring comprehensive appendices, GenAI declarations with prompt histories, signed laboratory facilities forms, and high-resolution figures:
+                </p>
+                <div>
+                    <a href="https://github.com/mayankt411/CHAOS/raw/main/ECTE498_Thesis_Proposal_Submission_2_Revised.docx" class="btn-download" target="_blank">
+                        <span>📥</span> Download ECTE498_Thesis_Proposal_Submission_2_Revised.docx (1.8 MB)
+                    </a>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-title">Project Summary & Research Contribution</div>
+                <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 8px;">
+                    <b>Primary Aim:</b> To empirically determine how post-recovery ambient visual cue persistence affects an operator's ability to detect brief transient process abnormalities, accurately interpret system recovery, recognize recurring faults, and maintain continuous manual visuomotor control in safety-critical industrial supervisory interfaces.
+                </p>
+                <p style="font-size: 0.88rem; color: var(--text-muted);">
+                    <b>Novel Scientific Gap:</b> While engineering standards (ANSI/ISA-18.2) focus strictly on mathematical alarm chatter suppression, and HCI research explores active flashes, no prior empirical study has investigated the cognitive trade-offs of post-resolution visual lingering under continuous physical motor loading.
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Application Simulation Script -->
+    <script>
+        // State Variables
+        let currentTime = 7.5;
+        let isPlaying = false;
+        let playInterval = null;
+        let canvas = document.getElementById('pursuitCanvas');
+        let ctx = canvas.getContext('2d');
+
+        // Switch Navigation Tabs
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById('tab-' + tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+
+            if (tabId === 'timeline') {
+                renderTimelineChart();
+            }
+        }
+
+        // Toggle Simulation Playback
+        function togglePlayback() {
+            let btn = document.getElementById('btnPlay');
+            if (isPlaying) {
+                isPlaying = false;
+                btn.innerHTML = '▶ Play Simulation';
+                clearInterval(playInterval);
+            } else {
+                isPlaying = true;
+                btn.innerHTML = '⏸ Pause Simulation';
+                playInterval = setInterval(() => {
+                    currentTime += 0.05;
+                    if (currentTime > 18.0) currentTime = 0.0;
+                    document.getElementById('timeScrubber').value = currentTime;
+                    updateSimulation();
+                }, 50);
+            }
+        }
+
+        function onScrub(val) {
+            currentTime = parseFloat(val);
+            updateSimulation();
+        }
+
+        // Core Mathematical Simulation Engine
+        function updateSimulation() {
+            document.getElementById('lblTime').innerText = currentTime.toFixed(2).padStart(5, '0');
+
+            let condition = document.getElementById('selCondition').value;
+            let scenario = parseInt(document.getElementById('selScenario').value);
+            let retention = parseFloat(document.getElementById('selRetention').value);
+            let recurrence = parseFloat(document.getElementById('selRecurrence').value);
+
+            let fault1_onset = 4.0;
+            let fault1_rec = 5.5;
+            let fault2_onset = fault1_rec + recurrence;
+            let fault2_rec = fault2_onset + 1.5;
+
+            let isFault = false;
+            let faultLabel = "NORMAL";
+
+            if (scenario === 2) {
+                if (currentTime >= fault1_onset && currentTime < fault1_rec) {
+                    isFault = true;
+                    faultLabel = "FAULT_01";
+                }
+            } else if (scenario === 3) {
+                if (currentTime >= fault1_onset && currentTime < 14.0) {
+                    isFault = true;
+                    faultLabel = "FAULT_01";
+                }
+            } else if (scenario === 4) {
+                if (currentTime >= fault1_onset && currentTime < fault1_rec) {
+                    isFault = true;
+                    faultLabel = "FAULT_01";
+                } else if (currentTime >= fault2_onset && currentTime < fault2_rec) {
+                    isFault = true;
+                    faultLabel = "FAULT_02";
+                }
+            }
+
+            // Pressure Physics Calculation
+            let baseP = 5.0;
+            let noise = 0.04 * Math.sin(currentTime * 6.28 * 0.8) + 0.02 * Math.cos(currentTime * 6.28 * 1.5);
+            let pressure = baseP + noise;
+
+            if (isFault) {
+                let onsetT = (currentTime >= fault2_onset) ? fault2_onset : fault1_onset;
+                pressure = baseP + (7.5 - baseP) * (1.0 - Math.exp(-4.5 * (currentTime - onsetT))) + noise;
+            } else if ((scenario === 2 || scenario === 4) && currentTime >= fault1_rec && (scenario === 4 ? currentTime < fault2_onset : true)) {
+                pressure = baseP + (7.5 - baseP) * Math.exp(-4.5 * (currentTime - fault1_rec)) + noise;
+            } else if (scenario === 4 && currentTime >= fault2_rec) {
+                pressure = baseP + (7.5 - baseP) * Math.exp(-4.5 * (currentTime - fault2_rec)) + noise;
+            }
+
+            document.getElementById('lblPressure').innerHTML = pressure.toFixed(2) + ' <span style="font-size: 1.1rem; color: var(--text-muted);">bar</span>';
+
+            // Rotate Gauge Needle (from 0 to 10 bar mapping to -90 to +90 deg)
+            let needleAngle = -90 + (pressure / 10.0) * 180;
+            let rad = needleAngle * Math.PI / 180;
+            let nx = 100 + 72 * Math.sin(rad);
+            let ny = 100 - 72 * Math.cos(rad);
+            let needle = document.getElementById('gaugeNeedle');
+            needle.setAttribute('x2', nx);
+            needle.setAttribute('y2', ny);
+            needle.setAttribute('stroke', pressure >= 6.0 ? '#F87171' : '#38BDF8');
+
+            // Cue Annunciator Logic
+            let annBox = document.getElementById('annunciatorBox');
+            let isDistracted = false;
+
+            if (condition === "A") {
+                if (isFault) {
+                    annBox.className = "annunciator-box annunciator-active";
+                    annBox.innerText = "ACTIVE ABNORMAL [" + faultLabel + "]";
+                    isDistracted = true;
+                } else {
+                    annBox.className = "annunciator-box annunciator-normal";
+                    annBox.innerText = "NORMAL OPERATION";
+                }
+            } else if (condition === "B") {
+                if (isFault) {
+                    annBox.className = "annunciator-box annunciator-active";
+                    annBox.innerText = "ACTIVE ALARM [" + faultLabel + "]";
+                    isDistracted = true;
+                } else if ((scenario === 2 || scenario === 4) && currentTime >= fault1_rec && currentTime < (fault1_rec + retention)) {
+                    let left = (fault1_rec + retention) - currentTime;
+                    annBox.className = "annunciator-box annunciator-cleared";
+                    annBox.innerText = "CLEARED / RECOVERED FAULT (Lingering: " + left.toFixed(1) + "s)";
+                    isDistracted = true;
+                } else if (scenario === 4 && currentTime >= fault2_rec && currentTime < (fault2_rec + retention)) {
+                    let left = (fault2_rec + retention) - currentTime;
+                    annBox.className = "annunciator-box annunciator-cleared";
+                    annBox.innerText = "CLEARED / RECOVERED FAULT (Lingering: " + left.toFixed(1) + "s)";
+                    isDistracted = true;
+                } else {
+                    annBox.className = "annunciator-box annunciator-normal";
+                    annBox.innerText = "NORMAL OPERATION";
+                }
+            } else if (condition === "C") {
+                if (isFault) {
+                    annBox.className = "annunciator-box annunciator-active";
+                    annBox.innerHTML = "STATUS: ABNORMAL &nbsp;|&nbsp; EVENT: " + faultLabel;
+                    isDistracted = true;
+                } else if ((scenario === 2 || scenario === 4) && currentTime >= fault1_rec && currentTime < (fault1_rec + retention)) {
+                    annBox.className = "annunciator-box annunciator-cleared";
+                    annBox.innerHTML = "STATUS: NORMAL &nbsp;|&nbsp; HISTORY: FAULT_01 CLEARED";
+                    isDistracted = true;
+                } else if (scenario === 4 && currentTime >= fault2_rec && currentTime < (fault2_rec + retention)) {
+                    annBox.className = "annunciator-box annunciator-cleared";
+                    annBox.innerHTML = "STATUS: NORMAL &nbsp;|&nbsp; HISTORY: FAULT_02 CLEARED";
+                    isDistracted = true;
+                } else {
+                    annBox.className = "annunciator-box annunciator-normal";
+                    annBox.innerHTML = "STATUS: NORMAL &nbsp;|&nbsp; HISTORY: NONE";
+                }
+            }
+
+            // Probe Check
+            let probeBox = document.getElementById('probeBox');
+            let isProbe = false;
+            let q1Truth = "NORMAL (CLEARED)";
+            let q2Truth = "1 FAULT";
+
+            if (scenario === 2 && currentTime >= 6.0 && currentTime <= 7.0) {
+                isProbe = true;
+                q1Truth = "NORMAL (CLEARED)";
+                q2Truth = "1 FAULT";
+            } else if (scenario === 3 && currentTime >= 7.5 && currentTime <= 8.5) {
+                isProbe = true;
+                q1Truth = "ABNORMAL (ACTIVE)";
+                q2Truth = "1 FAULT";
+            } else if (scenario === 4 && currentTime >= (fault2_onset + 1.8) && currentTime <= (fault2_onset + 2.8)) {
+                isProbe = true;
+                q1Truth = "ABNORMAL (FAULT 2 ACTIVE)";
+                q2Truth = "2 SEPARATE FAULTS";
+            }
+
+            if (isProbe) {
+                probeBox.style.display = "block";
+                document.getElementById('truthQ1').innerText = q1Truth;
+                document.getElementById('truthQ2').innerText = q2Truth;
+            } else {
+                probeBox.style.display = "none";
+            }
+
+            // Draw Pursuit Tracking Task
+            drawTracking(isDistracted);
+        }
+
+        // Render Pursuit Task Canvas
+        function drawTracking(isDistracted) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Center crosshair
+            ctx.strokeStyle = "#1C2631";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height);
+            ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2);
+            ctx.stroke();
+
+            // Compute Target Lissajous / Harmonic Position
+            let tx = canvas.width / 2 + 180 * Math.sin(currentTime * 0.5 * 2 * Math.PI);
+            let ty = canvas.height / 2 + 90 * Math.cos(currentTime * 0.7 * 2 * Math.PI);
+
+            // Compute User Mouse Reticle with simulated lag & distraction
+            let errDist = isDistracted ? 32.0 : 12.0;
+            let mx = tx + errDist * Math.sin(currentTime * 5.0);
+            let my = ty + errDist * Math.cos(currentTime * 4.0);
+
+            let rmse = Math.sqrt((mx - tx)**2 + (my - ty)**2);
+            document.getElementById('lblTrackingError').innerText = "RMSE: " + rmse.toFixed(1) + " px";
+            document.getElementById('lblDistraction').innerText = isDistracted ? "Distracted (+18px)" : "Focal Focus";
+            document.getElementById('lblDistraction').style.color = isDistracted ? "#FBBF24" : "#34D399";
+
+            // Draw Target Circle (Cyan)
+            ctx.strokeStyle = "#38BDF8";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(tx, ty, 20, 0, 2 * Math.PI);
+            ctx.stroke();
+
+            ctx.fillStyle = "#38BDF8";
+            ctx.beginPath();
+            ctx.arc(tx, ty, 4, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // Draw Manual User Reticle (Crosshair Red)
+            ctx.strokeStyle = "#F43F5E";
+            ctx.lineWidth = 2;
+            let s = 10;
+            ctx.beginPath();
+            ctx.moveTo(mx - s, my); ctx.lineTo(mx + s, my);
+            ctx.moveTo(mx, my - s); ctx.lineTo(mx, my + s);
+            ctx.stroke();
+        }
+
+        // Render Timeline Chart (Chart.js)
+        let chartInstance = null;
+        function renderTimelineChart() {
+            if (chartInstance) return;
+
+            let ctxChart = document.getElementById('timelineChart').getContext('2d');
+            let labels = [];
+            let pData = [];
+            let condB_Active = [];
+            let condB_Cleared = [];
+
+            for (let t = 0; t <= 18.0; t += 0.2) {
+                labels.push(t.toFixed(1));
+                let p = 5.0;
+                let active = 0;
+                let cleared = 0;
+
+                // Scenario 4: Fault 1 at 4.0-5.5, Fault 2 at 7.5-9.0
+                if (t >= 4.0 && t < 5.5) {
+                    p = 7.5;
+                    active = 8;
+                } else if (t >= 5.5 && t < 7.5) {
+                    cleared = 5;
+                } else if (t >= 7.5 && t < 9.0) {
+                    p = 7.5;
+                    active = 8;
+                } else if (t >= 9.0 && t < 12.0) {
+                    cleared = 5;
+                }
+
+                pData.push(p);
+                condB_Active.push(active);
+                condB_Cleared.push(cleared);
+            }
+
+            chartInstance = new Chart(ctxChart, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Process Pressure (bar)',
+                            data: pData,
+                            borderColor: '#38BDF8',
+                            borderWidth: 2,
+                            tension: 0.1,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Alarm Setpoint (6.0 bar)',
+                            data: Array(labels.length).fill(6.0),
+                            borderColor: '#EF4444',
+                            borderDash: [5, 5],
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Active Fault Indicator (Red)',
+                            data: condB_Active,
+                            borderColor: '#F87171',
+                            backgroundColor: 'rgba(239, 68, 68, 0.4)',
+                            fill: true,
+                            pointRadius: 0,
+                            yAxisID: 'y1'
+                        },
+                        {
+                            label: 'Cleared Lingering Cue (Amber)',
+                            data: condB_Cleared,
+                            borderColor: '#FBBF24',
+                            backgroundColor: 'rgba(245, 158, 11, 0.3)',
+                            fill: true,
+                            pointRadius: 0,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            grid: { color: '#24303E' },
+                            ticks: { color: '#94A3B8' }
+                        },
+                        y: {
+                            min: 0, max: 10,
+                            title: { display: true, text: 'Pressure (bar)', color: '#38BDF8' },
+                            grid: { color: '#24303E' },
+                            ticks: { color: '#94A3B8' }
+                        },
+                        y1: {
+                            min: 0, max: 10,
+                            display: false
+                        }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#E2E8EE' } }
+                    }
+                }
+            });
+        }
+
+        // Initialize KaTeX formulas on load
+        window.addEventListener('DOMContentLoaded', () => {
+            updateSimulation();
+            setTimeout(() => {
+                if (window.katex) {
+                    katex.render("\\tau_{ij} = \\mu + \\alpha_i + u_j + \\epsilon_{ij}", document.getElementById('katex-h1'));
+                    katex.render("\\chi^2 = \\frac{(|b - c| - 1)^2}{b + c}", document.getElementById('katex-h2'));
+                    katex.render("Y_{ij} = \\beta_0 + \\beta_1 \\cdot \\text{Cond}_{ij} + \\beta_2 \\cdot \\text{Win}_{ij} + u_j + \\epsilon_{ij}", document.getElementById('katex-h4'));
+                }
+            }, 300);
+        });
+    </script>
+</body>
+</html>
